@@ -12,43 +12,26 @@ Le dépôt GitHub du site : `https://github.com/Candymontana/sombrelune`
 
 ---
 
-## 1. Mettre le site en ligne (une seule fois)
+## 1. Comment le site est mis en ligne
 
-### Créer le dépôt
+C'est déjà configuré. À chaque publication depuis la page pour écrire, GitHub reconstruit le site et le met en ligne tout seul.
 
-1. Connecte-toi sur [github.com](https://github.com), puis ouvre [github.com/new](https://github.com/new).
-2. Donne un nom au dépôt. Ce nom sera visible dans l'adresse du site.
-3. Choisis **Public** (l'hébergement gratuit de GitHub Pages le demande).
-4. Ne coche rien d'autre et crée le dépôt.
+- Suivre une mise en ligne : [onglet Actions](https://github.com/Candymontana/sombrelune/actions). Une coche verte veut dire que c'est en ligne.
+- L'hébergement se règle dans **Settings**, puis **Pages** : la source doit rester **GitHub Actions**.
 
-> **À savoir :** dans un dépôt public, tout le monde peut lire les fichiers, brouillons compris. Ne mets rien de secret dans un brouillon.
+> **À savoir :** le dépôt est public. Tout le monde peut lire les fichiers, brouillons compris. Ne mets rien de secret dans un brouillon.
 
-### Activer l'hébergement
-
-Dans le dépôt : **Settings**, puis **Pages**. Sous **Source**, choisis **GitHub Actions**.
-
-### Envoyer le site
-
-Dans un terminal, sur ton PC :
+Si tu modifies le code sur ton PC, envoie tes changements ainsi :
 
 ```bash
 cd ~/Documents/Claude/site-hobbies
+git pull
 git add .
-git commit -m "Première version du site"
-git remote add origin https://github.com/mon-compte/mon-site.git
-git push -u origin main
+git commit -m "Ce que j'ai changé"
+git push
 ```
 
-Si git répond « Please tell me who you are », indique ton nom et ton adresse, puis relance `git commit`. Ils seront visibles dans l'historique public : GitHub propose une adresse masquée (`…@users.noreply.github.com`) dans **Settings**, puis **Emails**.
-
-```bash
-git config user.name "Candy Sombrelune"
-git config user.email "ton-adresse-masquee@users.noreply.github.com"
-```
-
-Si git demande un mot de passe, il attend un **jeton d'accès**, pas ton mot de passe GitHub. Pour ce premier envoi, le jeton doit avoir les droits **Contents** et **Workflows** en lecture et écriture.
-
-Suis la mise en ligne dans l'onglet **Actions** du dépôt. Quand la coche est verte, le site est en ligne.
+Une clé réservée à ce dépôt est installée sur ce PC (`~/.ssh/site_hobbies_ed25519`) : git ne demande pas de mot de passe. Ne partage jamais ce fichier. Pour la désactiver : **Settings** du dépôt, puis **Deploy keys**.
 
 ---
 
