@@ -1,0 +1,9 @@
+titre: "Exemple : une série de photos"
+date: 2026-12-22
+langue: fr
+brouillon: false
+images:
+  - image: /src/assets/uploads/exemple-crepuscule.webp
+    description: Ciel violet en pixel art au-dessus des toits
+  - image: /src/assets/uploads/exemple-couchant.webp
+    description: Soleil orange derrière les fils électriques

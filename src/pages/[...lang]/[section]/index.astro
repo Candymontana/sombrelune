@@ -1,0 +1,23 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Mur from '../../../components/Mur.astro';
+import Rangees from '../../../components/Rangees.astro';
+import { entries } from '../../../lib/entries.js';
+import { SECTIONS, T, langPaths, voice } from '../../../lib/site.js';
+export const getStaticPaths = () =>
+  langPaths().flatMap((l) => SECTIONS.map((section) => ({ params: { ...l.params, section }, props: { ...l.props, section } })));
+const { lang, section } = Astro.props;
+const t = T[lang];
+const matter = { chansons: 'caramel', poemes: 'veil', journal: 'paper', photos: 'veil' }[section];
+const items = await entries(section);
+---
+<Base lang={lang} title={t[section]} section={section} path={`${section}/`}>
+  <div class:list={['head', voice(section)]}><h1>{t[section]}</h1></div>
+  {items.length === 0 ? (
+    <p class:list={[matter, voice(section)]}>{t.empty[section]}</p>
+  ) : section === 'photos' ? (
+    <Mur items={items} lang={lang} />
+  ) : (
+    <div class:list={[matter, voice(section)]}><Rangees items={items} section={section} lang={lang} lines={2} /></div>
+  )}
+</Base>

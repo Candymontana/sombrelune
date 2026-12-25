@@ -1,0 +1,20 @@
+titre: "Exemple : une chanson"
+date: 2026-12-25
+langue: fr
+brouillon: false
+paroles: |-
+  [Couplet 1]
+  Ici viendront tes paroles
+  Une ligne après l'autre
+  Comme tu les chantes
+
+  [Refrain]
+  Ce refrain attend le tien
+  Supprime cet exemple
+  Et mets ta voix à la place
+liens:
+  - nom: YouTube
+    url: https://www.youtube.com/
+  - nom: Spotify
+    url: https://open.spotify.com/
+note: Un petit mot sur la chanson peut aller ici. Ce champ est facultatif.

@@ -1,0 +1,8 @@
+---
+import { titleParts } from '../lib/site.js';
+const { text } = Astro.props;
+---
+{titleParts(text).map(({ t, small, strike }) => {
+  const Tag = strike ? 's' : 'span';
+  return <Tag class:list={{ petit: small }}>{t}</Tag>;
+})}

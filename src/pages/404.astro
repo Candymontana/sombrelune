@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { T, link } from '../lib/site.js';
+---
+<Base title="404" path={null}>
+  <div class="head candy"><h1>{T.fr.lost}</h1><p class="date" lang="en">{T.en.lost}</p></div>
+  <a class="button" href={link('fr')}>{T.fr.back}</a>
+</Base>

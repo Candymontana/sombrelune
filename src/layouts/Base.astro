@@ -1,0 +1,98 @@
+---
+import '@fontsource/pinyon-script/400.css';
+import '@fontsource/jersey-10/400.css';
+import '@fontsource-variable/instrument-sans';
+import '../styles/site.css';
+import { NOMS, SECTIONS, T, link, plain } from '../lib/site.js';
+const { lang = 'fr', title, path = '', section, description } = Astro.props;
+const t = T[lang];
+const other = lang === 'fr' ? 'en' : 'fr';
+const full = title ? `${plain(title)}, ${section === 'chansons' ? NOMS.chanson : NOMS.ecriture}` : `${NOMS.ecriture} & ${NOMS.chanson}`;
+const abs = (l) => (Astro.site ? new URL(link(l, path), Astro.site).href : link(l, path));
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description ?? t.description} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description ?? t.description} />
+    <meta name="theme-color" content="#1b1842" />
+    <link rel="icon" type="image/svg+xml" href={link('fr', 'favicon.svg')} />
+    {path !== null && <link rel="canonical" href={abs(lang)} />}
+    {path !== null && ['fr', 'en'].map((l) => <link rel="alternate" hreflang={l} href={abs(l)} />)}
+  </head>
+  <body data-lang={lang} data-moons={JSON.stringify(t.moon)}>
+    <canvas class="sky" aria-hidden="true"></canvas>
+    <a class="skip" href="#contenu">{t.skip}</a>
+    <header class:list={['top', { inner: path !== '' }]}>
+      {path !== '' && <a class="brand" href={link(lang)} aria-label={`${NOMS.ecriture}, ${t.home}`}>{NOMS.ecriture}</a>}
+      <nav aria-label={t.nav}>
+        {SECTIONS.map((s) => <a href={link(lang, `${s}/`)} aria-current={s === section ? 'page' : undefined}>{t[s]}</a>)}
+      </nav>
+      <a href={link(other, path ?? '')} lang={other} hreflang={other}>{t.other}</a>
+    </header>
+    <main id="contenu"><slot /></main>
+    <footer>
+      <div class="controls">
+        <label>{t.skyHour} <input id="heure" type="range" min="0" max="23.75" step="0.25" /><output for="heure"></output></label>
+        <button id="maintenant" type="button" hidden>{t.skyNow}</button>
+        <button id="pause" type="button" data-play={t.play} data-pause={t.pause}>{t.pause}</button>
+      </div>
+    </footer>
+    <script>
+      import { startSky, moonPhase } from '../scripts/ciel.js';
+      const $ = (s) => document.querySelector(s);
+      // Le stockage peut être bloqué (navigation privée) : le site marche sans.
+      const store = (area, key, value) => {
+        try {
+          if (value === undefined) return window[area].getItem(key);
+          value === null ? window[area].removeItem(key) : window[area].setItem(key, value);
+        } catch {}
+        return null;
+      };
+      const sky = startSky($('.sky'));
+      const range = $('#heure');
+      const now = $('#maintenant');
+      const pause = $('#pause');
+      const lang = document.body.dataset.lang === 'fr' ? 'fr-FR' : 'en-GB';
+      const clock = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
+
+      function show() {
+        const h = sky.hour();
+        if (document.activeElement !== range) range.value = h;
+        range.setAttribute('aria-valuetext', clock(h));
+        $('output').textContent = clock(h);
+        const line = $('.now');
+        if (line) {
+          const d = new Date();
+          const date = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+          const moon = JSON.parse(document.body.dataset.moons)[Math.round(moonPhase(d) * 8) % 8];
+          line.textContent = `${date[0].toUpperCase()}${date.slice(1)}. ${moon}.`;
+        }
+      }
+      function setHour(h) {
+        sky.setHour(h);
+        now.hidden = h === null;
+        store('sessionStorage', 'ciel-heure', h === null ? null : String(h));
+        show();
+      }
+      function setPaused(v) {
+        sky.setPaused(v);
+        pause.textContent = v ? pause.dataset.play : pause.dataset.pause;
+        store('localStorage', 'ciel-pause', v ? '1' : null);
+      }
+      range.addEventListener('input', () => setHour(Number(range.value)));
+      now.addEventListener('click', () => { setHour(null); range.value = sky.hour(); range.focus(); });
+      let paused = store('localStorage', 'ciel-pause') === '1';
+      pause.addEventListener('click', () => setPaused((paused = !paused)));
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) pause.hidden = true;
+      if (paused) setPaused(true);
+      const saved = store('sessionStorage', 'ciel-heure');
+      if (saved !== null) setHour(Number(saved)); else show();
+      setInterval(show, 30000);
+    </script>
+  </body>
+</html>

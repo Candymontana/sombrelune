@@ -1,0 +1,17 @@
+---
+import Titre from './Titre.astro';
+import { day, firstLines, link, plain, textLang } from '../lib/site.js';
+const { items, section, lang, lines = 0 } = Astro.props;
+const text = (d) => d.paroles ?? d.texte ?? '';
+---
+<ul class="rows">
+  {items.map(({ id, data }) => (
+    <li>
+      <a href={link(lang, `${section}/${id}/`)}>
+        <span class="title" lang={textLang(data.langue)}>{section === 'chansons' ? plain(data.titre) : <Titre text={data.titre} />}</span>
+        <span class="date">{day(data.date, lang)}</span>
+        {lines > 0 && text(data) && <span class="excerpt" lang={textLang(data.langue)}>{firstLines(text(data), lines)}</span>}
+      </a>
+    </li>
+  ))}
+</ul>

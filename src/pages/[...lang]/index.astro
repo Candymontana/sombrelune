@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import Mur from '../../components/Mur.astro';
+import Rangees from '../../components/Rangees.astro';
+import Titre from '../../components/Titre.astro';
+import { entries } from '../../lib/entries.js';
+import { NOMS, T, day, firstLines, langPaths, link, plain, textLang } from '../../lib/site.js';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = T[lang];
+const [[song], [poem], photos, notes] = await Promise.all(['chansons', 'poemes', 'photos', 'journal'].map(entries));
+const to = (s) => link(lang, `${s}/`);
+const [first, ...others] = NOMS.ecriture.split(' ');
+---
+<Base lang={lang}>
+  <section class="hero">
+    <p class="now"></p>
+    <h1 class="name-candy"><span>{first}</span> <span>{others.join(' ')}</span></h1>
+    {lang === 'fr'
+      ? <p class="does">écrit des <a href={to('poemes')}>poèmes</a>, tient un <a href={to('journal')}>journal</a> et prend des <a href={to('photos')}>photos</a>.</p>
+      : <p class="does">writes <a href={to('poemes')}>poems</a>, keeps a <a href={to('journal')}>journal</a> and takes <a href={to('photos')}>photos</a>.</p>}
+    <div class="plate caramel">
+      <p class="name-caramello">{NOMS.chanson}</p>
+      {lang === 'fr'
+        ? <p class="does">chante ses <a href={to('chansons')}>chansons</a>.</p>
+        : <p class="does">sings original <a href={to('chansons')}>songs</a>.</p>}
+    </div>
+  </section>
+
+  {poem && (
+    <section class="veil story candy" aria-label={t.last}>
+      <p class="date upright">{day(poem.data.date, lang)}</p>
+      <div>
+        <h2 class="title" lang={textLang(poem.data.langue)}><a href={link(lang, `poemes/${poem.id}/`)}><Titre text={poem.data.titre} /></a></h2>
+        <blockquote class="quote" lang={textLang(poem.data.langue)}>{firstLines(poem.data.texte, 5)}</blockquote>
+        <a class="more" href={to('poemes')}>{t.all.poemes}</a>
+      </div>
+    </section>
+  )}
+
+  {song && (
+    <section class="caramel song-card caramello">
+      <h2 class="title" lang={textLang(song.data.langue)}><a href={link(lang, `chansons/${song.id}/`)}>{plain(song.data.titre)}</a></h2>
+      <p class="date">{day(song.data.date, lang)}</p>
+      <p class="excerpt" lang={textLang(song.data.langue)}>{firstLines(song.data.paroles, 4)}</p>
+      <a class="more" href={to('chansons')}>{t.all.chansons}</a>
+    </section>
+  )}
+
+  {photos.length > 0 && (
+    <section class="shots" aria-label={t.photos}>
+      <Mur items={photos.slice(0, 3)} lang={lang} />
+      <a class="button" href={to('photos')}>{t.all.photos}</a>
+    </section>
+  )}
+
+  {notes.length > 0 && (
+    <section class="paper log candy" aria-label={t.journal}>
+      <Rangees items={notes.slice(0, 3)} section="journal" lang={lang} />
+      <a class="more" href={to('journal')}>{t.all.journal}</a>
+    </section>
+  )}
+</Base>

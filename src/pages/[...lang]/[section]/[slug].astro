@@ -1,0 +1,119 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import Titre from '../../../components/Titre.astro';
+import { entries } from '../../../lib/entries.js';
+import { journalHtml } from '../../../lib/journal.js';
+import { NOMS, SECTIONS, T, day, langPaths, link, plain, songParts, textLang, voice } from '../../../lib/site.js';
+export async function getStaticPaths() {
+  const lists = await Promise.all(SECTIONS.map(async (section) => [section, await entries(section)]));
+  return langPaths().flatMap((l) =>
+    lists.flatMap(([section, items]) =>
+      items.map((entry, i) => ({
+        params: { ...l.params, section, slug: entry.id },
+        props: { ...l.props, section, entry, newer: items[i - 1], older: items[i + 1] },
+      })),
+    ),
+  );
+}
+const { lang, section, entry, newer, older } = Astro.props;
+const { data } = entry;
+const t = T[lang];
+const tl = textLang(data.langue);
+const html = section === 'journal' ? await journalHtml(entry) : '';
+const big = await Promise.all((data.images ?? []).map(async (p) => ({ ...p, full: await getImage({ src: p.image, format: 'webp', width: Math.min(2400, p.image.width) }) })));
+const isSong = section === 'chansons';
+---
+<Base lang={lang} title={data.titre} section={section} path={`${section}/${entry.id}/`}>
+  <article>
+    <header class:list={['head', 'entry', voice(section)]}>
+      <p class="date upright"><time datetime={data.date.toISOString().slice(0, 10)}>{day(data.date, lang)}</time></p>
+      <h1 lang={tl}>{isSong ? plain(data.titre) : <Titre text={data.titre} />}</h1>
+    </header>
+
+    {isSong && (
+      <div class="caramel lyrics">
+        {data.liens.length > 0 && (
+          <ul class="listen" aria-label={t.listen}>
+            {data.liens.map((l) => <li><a class="button" href={l.url} target="_blank" rel="noopener">{l.nom}</a></li>)}
+          </ul>
+        )}
+        <div lang={tl}>
+          {songParts(data.paroles).map(({ cue, text }) => <div class="part">{cue && <p class="cue">{cue}</p>}<p class="verse">{text}</p></div>)}
+        </div>
+        {data.note && <aside class="note"><h2>{t.about}</h2><p lang={tl}>{data.note}</p></aside>}
+      </div>
+    )}
+
+    {section === 'poemes' && (
+      <div class="veil poem">
+        <div class="verse" lang={tl}>{data.texte.trimEnd()}</div>
+        <p class="signature">{NOMS.ecriture}</p>
+      </div>
+    )}
+
+    {section === 'journal' && <div class="paper"><div class="prose" lang={tl} set:html={html} /></div>}
+
+    {section === 'photos' && (
+      <div class="prints" data-close={t.close} data-prev={t.prev} data-next={t.next}>
+        {data.note && <p class="veil intro" lang={tl}>{data.note}</p>}
+        {big.map(({ image, description, full }, i) => (
+          <figure>
+            <a href={full.src} aria-label={[t.enlarge, description].filter(Boolean).join(' : ')}>
+              <Image src={image} alt={description} widths={[600, 1200, 2000]} sizes="(min-width: 900px) 70vw, 92vw" loading={i ? 'lazy' : 'eager'} />
+            </a>
+            {description && <figcaption class="tag" lang={tl} aria-hidden="true">{description}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    )}
+  </article>
+  {(newer || older) && (
+    <nav class="around" aria-label={t.all[section]}>
+      {newer && <a href={link(lang, `${section}/${newer.id}/`)}><span>{t.newer}</span><strong>{plain(newer.data.titre)}</strong></a>}
+      {older && <a href={link(lang, `${section}/${older.id}/`)}><span>{t.older}</span><strong>{plain(older.data.titre)}</strong></a>}
+    </nav>
+  )}
+</Base>
+
+<script>
+  // Visionneuse plein écran. Sans JavaScript, le lien ouvre simplement la photo.
+  const box = document.querySelector<HTMLElement>('.prints');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.prints figure a')];
+  if (box && links.length) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'viewer';
+    const img = document.createElement('img');
+    const button = (label: string, act: () => void) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'button';
+      b.textContent = label;
+      b.addEventListener('click', act);
+      return b;
+    };
+    let at = 0;
+    const show = (i: number) => {
+      at = (i + links.length) % links.length;
+      img.src = links[at].href;
+      img.alt = links[at].querySelector('img')!.alt;
+    };
+    const bar = document.createElement('div');
+    if (links.length > 1) bar.append(button(box.dataset.prev!, () => show(at - 1)), button(box.dataset.next!, () => show(at + 1)));
+    bar.append(button(box.dataset.close!, () => dialog.close()));
+    dialog.append(img, bar);
+    document.body.append(dialog);
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(at - 1);
+      if (e.key === 'ArrowRight') show(at + 1);
+    });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => links[at].focus());
+    links.forEach((a, i) => a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      show(i);
+      dialog.showModal();
+    }));
+  }
+</script>

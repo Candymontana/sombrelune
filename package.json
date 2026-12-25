@@ -1,0 +1,19 @@
+{
+  "name": "site-hobbies",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "admin": "node scripts/copier-admin.mjs",
+    "dev": "npm run admin && astro dev",
+    "build": "npm run admin && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource/jersey-10": "^5.3.1",
+    "@fontsource/pinyon-script": "^5.3.1",
+    "@sveltia/cms": "^5.22.0",
+    "astro": "^7.5.3"
+  }
+}
