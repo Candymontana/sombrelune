@@ -10,10 +10,10 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource/jersey-10": "^5.3.1",
+    "@fontsource/im-fell-dw-pica": "^6.0.0",
+    "@fontsource/jacquard-24": "^6.0.1",
     "@fontsource/pinyon-script": "^5.3.1",
-    "@sveltia/cms": "^5.22.0",
+    "@sveltia/cms": "^5.29.1",
     "astro": "^7.5.3"
   }
 }

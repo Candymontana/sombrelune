@@ -1,0 +1,8 @@
+---
+// Petit bouton de rose en pixels, entre deux parties de page.
+const art = ['...aba...', '..abcba..', '.abcacba.', '.bcabacb.', '.bcbcbcb.', '..bcccb..', '...ded...', '.dd.d....', 'dd..d.d..', '....ddd..', '....d....', '....d....'];
+const colors = { a: '#cf7485', b: '#9c3b53', c: '#5a1b30', d: '#55684f', e: '#3a4a38' };
+---
+<svg class="bouton" viewBox="0 0 9 12" width="36" height="48" shape-rendering="crispEdges" aria-hidden="true">
+  {art.flatMap((row, y) => [...row].map((k, x) => colors[k] && <rect x={x} y={y} width="1" height="1" fill={colors[k]} />))}
+</svg>

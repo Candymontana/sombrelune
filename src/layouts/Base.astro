@@ -1,7 +1,8 @@
 ---
+import '@fontsource/im-fell-dw-pica/400.css';
+import '@fontsource/im-fell-dw-pica/400-italic.css';
 import '@fontsource/pinyon-script/400.css';
-import '@fontsource/jersey-10/400.css';
-import '@fontsource-variable/instrument-sans';
+import '@fontsource/jacquard-24/400.css';
 import '../styles/site.css';
 import { NOMS, SECTIONS, T, link, plain } from '../lib/site.js';
 const { lang = 'fr', title, path = '', section, description } = Astro.props;
@@ -17,27 +18,29 @@ const abs = (l) => (Astro.site ? new URL(link(l, path), Astro.site).href : link(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description ?? t.description} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description ?? t.description} />
-    <meta name="theme-color" content="#1b1842" />
+    <meta name="theme-color" content="#07050c" />
     <link rel="icon" type="image/svg+xml" href={link('fr', 'favicon.svg')} />
     {path !== null && <link rel="canonical" href={abs(lang)} />}
     {path !== null && ['fr', 'en'].map((l) => <link rel="alternate" hreflang={l} href={abs(l)} />)}
   </head>
   <body data-lang={lang} data-moons={JSON.stringify(t.moon)}>
     <canvas class="sky" aria-hidden="true"></canvas>
+    <div class="dusk"></div>
     <a class="skip" href="#contenu">{t.skip}</a>
-    <header class:list={['top', { inner: path !== '' }]}>
-      {path !== '' && <a class="brand" href={link(lang)} aria-label={`${NOMS.ecriture}, ${t.home}`}>{NOMS.ecriture}</a>}
+    <header class:list={['top', { home: path === '' }]}>
       <nav aria-label={t.nav}>
         {SECTIONS.map((s) => <a href={link(lang, `${s}/`)} aria-current={s === section ? 'page' : undefined}>{t[s]}</a>)}
       </nav>
-      <a href={link(other, path ?? '')} lang={other} hreflang={other}>{t.other}</a>
+      {path !== '' && <a class="brand" href={link(lang)} aria-label={`${NOMS.ecriture}, ${t.home}`}>{NOMS.ecriture}</a>}
+      <a class="other" href={link(other, path ?? '')} lang={other} hreflang={other}>{t.other}</a>
     </header>
     <main id="contenu"><slot /></main>
     <footer>
       <div class="controls">
-        <label>{t.skyHour} <input id="heure" type="range" min="0" max="23.75" step="0.25" /><output for="heure"></output></label>
+        <label><span>{t.skyHour}</span> <input id="heure" type="range" min="0" max="23.75" step="0.25" /><output for="heure"></output></label>
         <button id="maintenant" type="button" hidden>{t.skyNow}</button>
         <button id="pause" type="button" data-play={t.play} data-pause={t.pause}>{t.pause}</button>
       </div>
@@ -53,7 +56,28 @@ const abs = (l) => (Astro.site ? new URL(link(l, path), Astro.site).href : link(
         } catch {}
         return null;
       };
-      const sky = startSky($('.sky'));
+      const sky = startSky($('.sky'), $('.moon-slot'));
+
+      // La nuit tombe quand on descend lire, puis le jardin réapparaît en bas de page.
+      const dusk = $('.dusk');
+      const home = Boolean($('.moon-slot'));
+      let asked = false;
+      function shade() {
+        asked = false;
+        const view = innerHeight;
+        const end = document.documentElement.scrollHeight - view - scrollY;
+        const rest = home ? 0 : 0.5;
+        const down = Math.min(1, scrollY / (view * 0.45));
+        const night = rest + (0.72 - rest) * down;
+        dusk.style.opacity = String(night);
+        // En bas de page, seul le bas de l'écran s'éclaircit : le texte garde son fond sombre.
+        dusk.style.setProperty('--sol', `${Math.round(Math.min(1, end / (view * 0.14)) * 75 + 25)}%`);
+      }
+      const ask = () => { if (!asked) { asked = true; requestAnimationFrame(shade); } };
+      addEventListener('scroll', ask, { passive: true });
+      addEventListener('resize', ask);
+      addEventListener('load', ask);
+      shade();
       const range = $('#heure');
       const now = $('#maintenant');
       const pause = $('#pause');

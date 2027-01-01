@@ -1,0 +1,14 @@
+---
+// Une publication résumée : titre, date, premières lignes. Le même partout.
+import Titre from './Titre.astro';
+import { day, firstLines, link, textLang, voice } from '../lib/site.js';
+const { entry, section, lang, lines = 0 } = Astro.props;
+const { data } = entry;
+const text = data.paroles ?? data.texte ?? '';
+---
+<article class:list={['piece', voice(section)]}>
+  <h2 class="title" lang={textLang(data.langue)}><a href={link(lang, `${section}/${entry.id}/`)}><Titre text={data.titre} /></a></h2>
+  <p class="date">{day(data.date, lang)}</p>
+  {lines > 0 && text && <p class="verse" lang={textLang(data.langue)}>{firstLines(text, lines)}</p>}
+  <slot />
+</article>

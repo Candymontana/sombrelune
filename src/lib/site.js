@@ -40,7 +40,7 @@ export const textLang = (l) => (l === 'autre' ? '' : l);
 export const firstLines = (text, n) =>
   text.split('\n').filter((l) => l.trim() && !/^\s*\[.*\]\s*$/.test(l)).slice(0, n).join('\n');
 
-// Petits mots composés en caractères simples ; les autres sont en calligraphie.
+// Petits mots composés en caractères droits ; les autres sont en italique.
 const PETITS = new Set(`le la les un une des de du d' l' j' m' t' s' n' c' qu' et ou où à au aux en dans sur sous par pour sans avec entre vers chez
 ce cet cette ces mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs je tu il elle on nous vous ils elles me te se
 que qui quoi dont ne pas est es suis sont si mais donc car ni comme plus : ; ! ? – — &
@@ -60,10 +60,10 @@ export function titleParts(title) {
       words.push({ t: w.replaceAll("'", '’'), space, small: !space && PETITS.has(bare), strike: i % 2 === 1 });
     }
   }
-  // Un titre fait seulement de petits mots reste entièrement en calligraphie.
+  // Un titre fait seulement de petits mots reste entièrement en italique.
   if (!words.some((w) => !w.small && !w.space)) words.forEach((w) => (w.small = false));
-  // L'espace n'est petit qu'entre deux petits mots, pour ne pas coller la calligraphie.
-  words.forEach((w, i) => { if (w.space) w.small = !!(words[i - 1]?.small && words[i + 1]?.small); });
+  // L'espace suit le style du mot qui le précède.
+  words.forEach((w, i) => { if (w.space) w.small = !!words[i - 1]?.small; });
   const out = [];
   for (const { t, small, strike } of words) {
     const last = out.at(-1);

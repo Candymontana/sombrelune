@@ -20,7 +20,7 @@ export function GET() {
     public_folder: '/src/assets/uploads',
     // Les photos sont allégées et converties en WebP avant l'envoi, HEIC de l'iPhone compris.
     media_libraries: { default: { config: { slugify_filename: true, transformations: { raster_image: { format: 'webp', quality: 85, width: 2400, height: 2400 } } } } },
-    slug: { encoding: 'ascii', clean_accents: true, maxlength: 80 },
+    slug: { encoding: 'unicode', clean_accents: true, maxlength: 80 },
     output: { omit_empty_optional_fields: true },
     collections: [
       collection('chansons', 'Chansons (Caramello)', 'Chanson', [

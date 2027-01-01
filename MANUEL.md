@@ -107,7 +107,7 @@ Le champ **Texte** a une barre d'outils : gras, italique, titres, liens, citatio
 
 ### Des titres composés
 
-Sur les poèmes, le journal et les photos, les petits mots (le, de, une, the, of…) s'affichent en caractères simples et les autres en calligraphie. C'est automatique.
+Dans les titres, les petits mots (le, de, une, the, of…) s'affichent en caractères droits et les autres en italique. C'est automatique.
 
 Pour **barrer** un mot du titre en rouge, entoure-le de `~` :
 
@@ -140,13 +140,15 @@ Le ciel suit l'heure de la personne qui visite le site :
 
 | Heure | Ciel |
 |---|---|
-| 21 h 30 à 5 h | Nuit étoilée |
-| vers 6 h 45 | Aube rose |
-| 9 h à 16 h | Bleu |
-| vers 18 h 15 | Coucher de soleil orange |
+| 21 h 30 à 5 h | Nuit noire étoilée |
+| vers 6 h 45 | Aube sombre |
+| 9 h à 16 h | Gris violet, avec une éclipse |
+| vers 18 h 15 | Couchant rouge sombre, avec une éclipse |
 | vers 19 h 45 | Crépuscule violet |
 
-La lune affiche sa vraie phase du jour. La nuit, une étoile filante passe de temps en temps et des fenêtres s'allument. Les oiseaux posés sur le fil s'envolent quand la souris s'approche, puis reviennent. En bas de chaque page, un curseur change l'heure du ciel et un bouton arrête les nuages.
+La nuit, la lune affiche sa vraie phase du jour. Des pétales tombent, un train passe, et une étoile filante traverse parfois le ciel. Les corbeaux posés sur le fil s'envolent quand la souris s'approche, puis reviennent.
+
+Le décor s'assombrit quand on descend dans la page, pour que les textes restent lisibles sans fond derrière eux. Il réapparaît tout en bas. En bas de chaque page, un curseur change l'heure du ciel et un bouton arrête les nuages.
 
 ---
 
@@ -173,9 +175,15 @@ git pull
 | Les noms et les textes des menus (français et anglais) | `src/lib/site.js` |
 | Les petits mots des titres | `src/lib/site.js`, la liste `PETITS` |
 | La phrase d'accueil | `src/pages/[...lang]/index.astro` |
-| Les couleurs et les polices | `src/styles/site.css`, tout en haut |
-| Les couleurs et les heures du ciel | `src/scripts/ciel.js`, tout en haut |
+| Les couleurs, les polices et les tailles de texte | `src/styles/site.css`, tout en haut |
+| Les couleurs et les heures du ciel, les roses | `src/scripts/ciel.js`, tout en haut |
 | Les champs de la page pour écrire | `src/pages/admin/config.yml.js` et `src/content.config.ts` (les deux ensemble) |
+
+### Garder le site en sécurité
+
+- Le site n'accepte que ses propres scripts et styles. Pour intégrer un lecteur ou un outil extérieur, il faut d'abord l'autoriser dans `astro.config.mjs`.
+- Les liens d'une chanson doivent commencer par `https://`. Sinon, la mise en ligne échoue et le site garde sa version précédente.
+- Active la double authentification sur ton compte GitHub : il donne accès à tout le site.
 
 ---
 
@@ -188,3 +196,5 @@ git pull
 **Le site s'affiche sans couleurs ni ciel.** Dans **Settings**, puis **Pages**, vérifie que la source est bien **GitHub Actions**.
 
 **La page pour écrire affiche des mots comme `arrow_back` à la place des icônes.** Les icônes se chargent depuis Internet : avec une connexion lente, attends un peu ou recharge la page. Les boutons marchent quand même.
+
+**La page pour écrire s'affiche en anglais.** La traduction se charge elle aussi depuis Internet. Recharge la page.

@@ -16,7 +16,7 @@ export const collections = {
     loader: files('chansons', 'yml'),
     schema: z.object({
       ...base,
-      liens: z.array(z.object({ nom: z.string(), url: z.string() })).nullish().transform((v) => v ?? []),
+      liens: z.array(z.object({ nom: z.string(), url: z.string().regex(/^https?:\/\//, 'Un lien doit commencer par https://') })).nullish().transform((v) => v ?? []),
       note: texte,
       paroles: texte,
     }),
