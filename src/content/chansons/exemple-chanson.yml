@@ -1,20 +1,40 @@
-titre: "Exemple : une chanson"
-date: 2026-12-25
-langue: fr
-brouillon: false
+titre: Sans toi
 paroles: |-
   [Couplet 1]
-  Ici viendront tes paroles
-  Une ligne après l'autre
-  Comme tu les chantes
+  Amour immature
+  Mon cœur est recouvert de blessures
+  Vivre sans toi, j'avoue c'est dur
+  Car c'est avec toi que je voyais mon futur
+
+  Sentiment éphémère
+  De mes enfants je voulais que tu sois la mère
+  Mais mon amour j'ai dû le faire taire
+  Car de tes enfants tu voulais pas que je sois le père
+
+  [Pre-refrain]
+  Oh Lucifer
+  Mon amour brûle en moi comme les flammes de l'enfer
+  Pour elle, j'aurais même sacrifié la terre
+  Si ça pouvais la satisfaire
+
+  Elle a guerri mes peines
+  Elle a dissipé ma haine
+  Je lui dirais mille fois 'Je t'aime'
+  Juste pour... Juste pour qu'elle revienne
 
   [Refrain]
-  Ce refrain attend le tien
-  Supprime cet exemple
-  Et mets ta voix à la place
+  Toi à moi baby
+  Moi à toi
+  Je n'imaginais pas vivre une... vivre une vie sans toi
+  Toi à moi, chérie
+  Moi à toi
+  Mais tu ne voulais pas rester... rester avec moi
 liens:
   - nom: YouTube
     url: https://www.youtube.com/
   - nom: Spotify
     url: https://open.spotify.com/
 note: Un petit mot sur la chanson peut aller ici. Ce champ est facultatif.
+date: 2026-12-25
+langue: fr
+brouillon: false
